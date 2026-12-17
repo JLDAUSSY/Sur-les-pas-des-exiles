@@ -13,7 +13,8 @@
   const STORAGE_KEY = 'sanary_exiles_state_v2';
   const ARRIVAL_RADIUS_M = 32;
   const WALK_SPEED_MPS = 1.15;
-  const AUDIO_VER = 'v34';
+  const AUDIO_VER = 'v35';
+  const DEMO_KEY_STORAGE = 'sanary_exiles_demo_key_v1';
   const SANARY_RADIUS_M = 8000; // 8 km autour du départ (Office de Tourisme de Sanary)
   const GPS_MIN_DIST_M = 6; // Économie batterie RandoTracker : ignore micro-dérives < 6 m
   const GPS_MIN_INTERVAL_MS = 5000; // Cadence adaptative marche (5 s)
@@ -70,6 +71,15 @@
   };
 
   let navRouteState = { targetId: null, fromLat: null, fromLon: null, coords: null, dist: null, fetching: false };
+  const demoAccess = {
+    enabled: false,
+    unlocked: true,
+    freePreviewIds: [1, 2],
+    reason: 'ok', // 'ok' | 'preview' | 'expired' | 'revoked'
+    label: '',
+    expires: '',
+    config: null
+  };
 
   let map = null;
   let tileLayer = null;
@@ -111,6 +121,14 @@
     btnGuidedSwitchFree: document.getElementById('btn-guided-switch-free'),
     btnGuidedTryDemo: document.getElementById('btn-guided-try-demo'),
     btnGuidedRetryGps: document.getElementById('btn-guided-retry-gps'),
+    demoWatermark: document.getElementById('demo-watermark'),
+    demoLockModal: document.getElementById('demo-lock-modal'),
+    demoLockTitle: document.getElementById('demo-lock-title'),
+    demoLockMsg: document.getElementById('demo-lock-msg'),
+    demoCodeInput: document.getElementById('demo-code-input'),
+    btnDemoUnlock: document.getElementById('btn-demo-unlock'),
+    demoCodeErr: document.getElementById('demo-code-err'),
+    btnDemoBackPreview: document.getElementById('btn-demo-back-preview'),
     welcomeChooseLoop: document.getElementById('welcome-choose-loop'),
     welcomeLoopShort: document.getElementById('welcome-loop-short'),
     welcomeLoopFull: document.getElementById('welcome-loop-full'),
@@ -1114,8 +1132,129 @@
     }
   }
 
+  // ---------- Contrôle d'accès Démo (Étapes 1-2 libres, clé datée pour 3..13) ----------
+  function formatIsoDateFr(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+    const [y, m, d] = iso.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  function evaluateDemoKey(rawKey, cfg) {
+    demoAccess.config = cfg || null;
+    const isApkWebView = /\bwv\b/i.test(navigator.userAgent || '');
+    if (!cfg || cfg.enabled === false || isApkWebView) {
+      demoAccess.enabled = false;
+      demoAccess.unlocked = true;
+      demoAccess.reason = 'ok';
+      if (el.demoWatermark) el.demoWatermark.classList.add('hidden');
+      return true;
+    }
+
+    demoAccess.enabled = true;
+    demoAccess.freePreviewIds = Array.isArray(cfg.freePreviewIds) && cfg.freePreviewIds.length ? cfg.freePreviewIds : [1, 2];
+
+    const key = (rawKey || '').trim().toUpperCase();
+    const master = (cfg.masterKey || '').trim().toUpperCase();
+    if (key && master && key === master) {
+      demoAccess.unlocked = true;
+      demoAccess.reason = 'ok';
+      try { localStorage.setItem(DEMO_KEY_STORAGE, key); } catch (_) {}
+      if (el.demoWatermark) el.demoWatermark.classList.add('hidden');
+      return true;
+    }
+
+    const entries = cfg.keys || {};
+    const entry = key ? entries[key] : null;
+    if (entry) {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      if (entry.active === false) {
+        demoAccess.unlocked = false;
+        demoAccess.reason = 'revoked';
+        demoAccess.label = entry.label || '';
+        try { localStorage.removeItem(DEMO_KEY_STORAGE); } catch (_) {}
+      } else if (entry.expires && todayIso > entry.expires) {
+        demoAccess.unlocked = false;
+        demoAccess.reason = 'expired';
+        demoAccess.label = entry.label || '';
+        demoAccess.expires = entry.expires;
+        try { localStorage.removeItem(DEMO_KEY_STORAGE); } catch (_) {}
+      } else {
+        demoAccess.unlocked = true;
+        demoAccess.reason = 'ok';
+        demoAccess.label = entry.label || 'Démo';
+        demoAccess.expires = entry.expires || '';
+        try { localStorage.setItem(DEMO_KEY_STORAGE, key); } catch (_) {}
+        if (el.demoWatermark) {
+          const expTxt = demoAccess.expires ? ` • Valable jusqu’au ${formatIsoDateFr(demoAccess.expires)}` : '';
+          el.demoWatermark.textContent = `Démo privée • ${demoAccess.label}${expTxt}`;
+          el.demoWatermark.classList.remove('hidden');
+        }
+        return true;
+      }
+    } else {
+      demoAccess.unlocked = false;
+      demoAccess.reason = key ? 'revoked' : 'preview';
+    }
+
+    if (el.demoWatermark) el.demoWatermark.classList.add('hidden');
+    return false;
+  }
+
+  function isStepUnlocked(stepId) {
+    if (!demoAccess.enabled || demoAccess.unlocked) return true;
+    return demoAccess.freePreviewIds.includes(stepId);
+  }
+
+  function openDemoLockModal(customReason) {
+    if (!el.demoLockModal) return;
+    const reason = customReason || demoAccess.reason;
+    if (reason === 'expired') {
+      el.demoLockTitle.textContent = 'Lien de démonstration expiré';
+      el.demoLockMsg.textContent = `Votre accès démo${demoAccess.label ? ' (' + demoAccess.label + ')' : ''} a expiré le ${formatIsoDateFr(demoAccess.expires)}. Les étapes 1 et 2 restent accessibles en aperçu libre.`;
+    } else if (reason === 'revoked') {
+      el.demoLockTitle.textContent = 'Accès démonstration désactivé';
+      el.demoLockMsg.textContent = 'Ce code de démonstration n’est plus actif. Les étapes 1 et 2 restent accessibles en aperçu libre.';
+    } else {
+      el.demoLockTitle.textContent = 'Aperçu libre (Étapes 1 & 2)';
+      el.demoLockMsg.textContent = 'Les étapes 1 et 2 sont en accès libre. Saisissez votre code de démonstration pour accéder à l’ensemble du parcours (étapes 3 à 13).';
+    }
+    if (el.demoCodeErr) el.demoCodeErr.classList.add('hidden');
+    el.demoLockModal.classList.remove('hidden');
+  }
+
+  async function initDemoAccess() {
+    let urlKey = '';
+    try {
+      const params = new URLSearchParams(window.location.search);
+      urlKey = (params.get('demo') || params.get('key') || '').trim();
+    } catch (_) {}
+    let savedKey = '';
+    try { savedKey = (localStorage.getItem(DEMO_KEY_STORAGE) || '').trim(); } catch (_) {}
+    const candidateKey = urlKey || savedKey;
+
+    try {
+      const res = await fetch(`data/demo-keys.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const cfg = await res.json();
+      const ok = evaluateDemoKey(candidateKey, cfg);
+      if (!ok && !isStepUnlocked(state.currentStepId)) {
+        state.currentStepId = 1;
+        selectStep(1, { openSheet: true, panToStep: false });
+      }
+      if (!ok && urlKey && (demoAccess.reason === 'expired' || demoAccess.reason === 'revoked')) {
+        openDemoLockModal(demoAccess.reason);
+      }
+    } catch (_) {
+      // Hors ligne : on ne bloque pas l'utilisateur déjà en balade
+    }
+  }
+
   // ---------- Sélection & affichage d'une étape ----------
   function selectStep(stepId, opts = {}) {
+    if (!isStepUnlocked(stepId)) {
+      openDemoLockModal();
+      return;
+    }
     const steps = getActiveSteps();
     const exists = steps.some((s) => s.id === stepId);
     const rawTarget = exists ? getStepById(stepId) : steps[0];
@@ -1621,6 +1760,33 @@
       });
     }
 
+    if (el.btnDemoBackPreview) {
+      el.btnDemoBackPreview.addEventListener('click', () => {
+        if (el.demoLockModal) el.demoLockModal.classList.add('hidden');
+      });
+    }
+    if (el.btnDemoUnlock) {
+      el.btnDemoUnlock.addEventListener('click', async () => {
+        const entered = (el.demoCodeInput ? el.demoCodeInput.value : '').trim();
+        if (!entered) return;
+        let cfg = demoAccess.config;
+        try {
+          const r = await fetch(`data/demo-keys.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (r.ok) cfg = await r.json();
+        } catch (_) {}
+        if (evaluateDemoKey(entered, cfg)) {
+          if (el.demoLockModal) el.demoLockModal.classList.add('hidden');
+          if (el.demoCodeErr) el.demoCodeErr.classList.add('hidden');
+        } else if (el.demoCodeErr) {
+          el.demoCodeErr.textContent =
+            demoAccess.reason === 'expired'
+              ? `Code expiré le ${formatIsoDateFr(demoAccess.expires)}.`
+              : 'Code invalide ou révoqué.';
+          el.demoCodeErr.classList.remove('hidden');
+        }
+      });
+    }
+
     // Boucle sur l'écran d'accueil & dans l'en-tête
     el.welcomeLoopShort.addEventListener('click', () => setLoop('short', false));
     el.welcomeLoopFull.addEventListener('click', () => setLoop('full', false));
@@ -1831,6 +1997,7 @@
     initUIEvents();
     selectStep(state.currentStepId, { openSheet: true, panToStep: false });
     // Économie batterie RandoTracker : ne démarre pas le GPS haute précision tant que l'écran d'accueil est affiché
+    initDemoAccess();
     registerServiceWorker();
     startIntroSplashSequence();
   }
