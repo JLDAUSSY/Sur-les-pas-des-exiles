@@ -20,7 +20,7 @@
 
   <!-- Leaflet 1.9.4 -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="styles.css?v=31" />
+  <link rel="stylesheet" href="styles.css?v=35" />
 </head>
 <body>
   <!-- ====================================================================
@@ -414,11 +414,34 @@
     </div>
   </div>
 
+  <!-- Filigrane discret pour les liens de démonstration nominatifs -->
+  <div id="demo-watermark" class="demo-watermark hidden" aria-live="polite"></div>
+
+  <!-- Modale : Aperçu libre (Étapes 1 & 2) / Accès complet par clé de démonstration -->
+  <div id="demo-lock-modal" class="guided-loc-overlay hidden" role="dialog" aria-modal="true" aria-label="Accès démonstration">
+    <div class="guided-loc-card">
+      <div class="guided-loc-icon" aria-hidden="true">🔐</div>
+      <h3 id="demo-lock-title" class="guided-loc-title">Aperçu libre (Étapes 1 &amp; 2)</h3>
+      <p id="demo-lock-msg" class="guided-loc-msg">
+        Les étapes 1 et 2 sont en accès libre. Saisissez votre code de démonstration pour accéder à l'ensemble du parcours (étapes 3 à 13).
+      </p>
+      <div class="demo-code-row">
+        <input id="demo-code-input" class="demo-code-input" type="text" placeholder="Code d'accès (ex. ABCD-1234)" autocomplete="off" />
+        <button id="btn-demo-unlock" class="demo-code-btn" type="button">Débloquer</button>
+      </div>
+      <p id="demo-code-err" class="demo-code-err hidden"></p>
+      <div class="guided-loc-actions" style="margin-top: 12px;">
+        <button id="btn-demo-back-preview" class="guided-loc-btn ghost" type="button">← Continuer l'aperçu (Étapes 1 &amp; 2)</button>
+        <a class="guided-loc-btn secondary" style="text-decoration:none; display:block;" href="mailto:aquacheckjld@gmail.com?subject=Demande%20d%27acc%C3%A8s%20d%C3%A9mo%20%E2%80%94%20Sur%20les%20pas%20des%20exil%C3%A9s">✉ Demander un accès (JLDApps)</a>
+      </div>
+    </div>
+  </div>
+
   <!-- Scripts -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="data/etapes.js?v=28"></script>
   <script src="data/i18n.js?v=33"></script>
   <script src="data/i18n_steps.js?v=26"></script>
-  <script src="app.js?v=34"></script>
+  <script src="app.js?v=35"></script>
 </body>
 </html>
