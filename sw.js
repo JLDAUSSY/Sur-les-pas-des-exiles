@@ -1,8 +1,8 @@
 // Service Worker PWA — Sur les pas des exilés à Sanary (technologie RandoTracker)
 // Cache applicatif (Network-First), médias audio/photo (Cache-First) et tuiles cartographiques (Cache-First).
 
-const APP_CACHE = 'sanary-exiles-app-v34';
-const MEDIA_CACHE = 'sanary-exiles-media-v34';
+const APP_CACHE = 'sanary-exiles-app-v35';
+const MEDIA_CACHE = 'sanary-exiles-media-v35';
 const TILE_CACHE = 'sanary-exiles-tiles-v1';
 
 const APP_ASSETS = [
@@ -80,6 +80,12 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
+  // 0. Fichier des clés de démonstration : JAMAIS mis en cache (révocation instantanée)
+  if (url.pathname.endsWith('demo-keys.json')) {
+    event.respondWith(fetch(req, { cache: 'no-store' }));
+    return;
+  }
 
   // 1. Tuiles cartographiques : Cache-First (hors-ligne instantané)
   if (isTileUrl(url)) {
