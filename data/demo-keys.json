@@ -1,6 +1,16 @@
 {
   "enabled": true,
-  "freePreviewIds": [1, 2],
+  "freePreviewIds": [
+    1,
+    2
+  ],
   "masterKey": "JLD-2026",
-  "keys": {}
+  "keys": {
+    "7PPH-GQWZ": {
+      "label": "Jim",
+      "expires": "2027-01-15",
+      "active": true,
+      "created": "2026-12-17"
+    }
+  }
 }
