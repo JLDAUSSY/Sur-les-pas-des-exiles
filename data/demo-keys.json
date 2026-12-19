@@ -10,8 +10,16 @@
     "7PPH-GQWZ": {
       "label": "Jim",
       "expires": "2027-01-15",
+      "status": "active",
       "active": true,
       "created": "2026-12-17"
+    },
+    "6D54-BNA8": {
+      "label": "Lien révoqué (6D54-BNA8)",
+      "expires": "",
+      "status": "blocked",
+      "active": false,
+      "created": "2026-12-19"
     }
   }
 }
