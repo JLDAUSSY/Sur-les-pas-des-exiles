@@ -13,7 +13,7 @@
   const STORAGE_KEY = 'sanary_exiles_state_v2';
   const ARRIVAL_RADIUS_M = 32;
   const WALK_SPEED_MPS = 1.15;
-  const AUDIO_VER = 'v36';
+  const AUDIO_VER = 'v38';
   const DEMO_KEY_STORAGE = 'sanary_exiles_demo_key_v1';
   const SANARY_RADIUS_M = 8000; // 8 km autour du départ (Office de Tourisme de Sanary)
   const GPS_MIN_DIST_M = 6; // Économie batterie RandoTracker : ignore micro-dérives < 6 m
@@ -1206,10 +1206,16 @@
         }
         return true;
       }
+    } else if (key) {
+      // Un code ?demo=... inconnu ou supprimé est bloqué définitivement (aucun accès aux étapes 1-2)
+      demoAccess.unlocked = false;
+      demoAccess.hardBlocked = true;
+      demoAccess.reason = 'blocked';
+      try { localStorage.removeItem(DEMO_KEY_STORAGE); } catch (_) {}
     } else {
       demoAccess.unlocked = false;
       demoAccess.hardBlocked = defaultMode === 'blocked';
-      demoAccess.reason = defaultMode === 'blocked' ? 'global-blocked' : (key ? 'revoked' : 'preview');
+      demoAccess.reason = defaultMode === 'blocked' ? 'global-blocked' : 'preview';
     }
 
     if (el.demoWatermark) el.demoWatermark.classList.add('hidden');
