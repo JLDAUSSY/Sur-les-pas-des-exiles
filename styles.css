@@ -2479,7 +2479,7 @@ html, body {
 .guided-loc-card {
   width: min(92vw, 410px);
   background: #fdfbf7;
-  color: var(--ink);
+  color: var(--ink-primary, #1c2733);
   border-radius: 22px;
   padding: 24px 22px 20px;
   text-align: center;
@@ -2535,7 +2535,7 @@ html, body {
 }
 
 .guided-loc-btn.secondary {
-  background: var(--terracotta);
+  background: var(--ochre, #b85d3b);
   color: #ffffff;
 }
 
@@ -2592,7 +2592,7 @@ html, body {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   background: #ffffff;
-  color: var(--ink);
+  color: var(--ink-primary, #1c2733);
 }
 
 .demo-code-btn {
