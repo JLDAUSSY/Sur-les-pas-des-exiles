@@ -1,5 +1,6 @@
 {
   "enabled": true,
+  "defaultMode": "preview",
   "freePreviewIds": [
     1,
     2
