@@ -13,7 +13,7 @@
   const STORAGE_KEY = 'sanary_exiles_state_v2';
   const ARRIVAL_RADIUS_M = 32;
   const WALK_SPEED_MPS = 1.15;
-  const AUDIO_VER = 'v35';
+  const AUDIO_VER = 'v36';
   const DEMO_KEY_STORAGE = 'sanary_exiles_demo_key_v1';
   const SANARY_RADIUS_M = 8000; // 8 km autour du départ (Office de Tourisme de Sanary)
   const GPS_MIN_DIST_M = 6; // Économie batterie RandoTracker : ignore micro-dérives < 6 m
@@ -74,8 +74,9 @@
   const demoAccess = {
     enabled: false,
     unlocked: true,
+    hardBlocked: false,
     freePreviewIds: [1, 2],
-    reason: 'ok', // 'ok' | 'preview' | 'expired' | 'revoked'
+    reason: 'ok', // 'ok' | 'preview' | 'expired' | 'revoked' | 'blocked' | 'global-blocked'
     label: '',
     expires: '',
     config: null
@@ -1141,8 +1142,11 @@
 
   function evaluateDemoKey(rawKey, cfg) {
     demoAccess.config = cfg || null;
+    demoAccess.hardBlocked = false;
     const isApkWebView = /\bwv\b/i.test(navigator.userAgent || '');
-    if (!cfg || cfg.enabled === false || isApkWebView) {
+    const defaultMode = cfg ? (cfg.defaultMode || (cfg.enabled === false ? 'public' : 'preview')) : 'public';
+
+    if (!cfg || defaultMode === 'public' || isApkWebView) {
       demoAccess.enabled = false;
       demoAccess.unlocked = true;
       demoAccess.reason = 'ok';
@@ -1157,6 +1161,7 @@
     const master = (cfg.masterKey || '').trim().toUpperCase();
     if (key && master && key === master) {
       demoAccess.unlocked = true;
+      demoAccess.hardBlocked = false;
       demoAccess.reason = 'ok';
       try { localStorage.setItem(DEMO_KEY_STORAGE, key); } catch (_) {}
       if (el.demoWatermark) el.demoWatermark.classList.add('hidden');
@@ -1166,20 +1171,30 @@
     const entries = cfg.keys || {};
     const entry = key ? entries[key] : null;
     if (entry) {
+      const entryStatus = entry.status || (entry.active === false ? 'preview' : 'active');
       const todayIso = new Date().toISOString().slice(0, 10);
-      if (entry.active === false) {
+      if (entryStatus === 'blocked') {
         demoAccess.unlocked = false;
+        demoAccess.hardBlocked = true;
+        demoAccess.reason = 'blocked';
+        demoAccess.label = entry.label || '';
+        try { localStorage.removeItem(DEMO_KEY_STORAGE); } catch (_) {}
+      } else if (entryStatus === 'preview') {
+        demoAccess.unlocked = false;
+        demoAccess.hardBlocked = false;
         demoAccess.reason = 'revoked';
         demoAccess.label = entry.label || '';
         try { localStorage.removeItem(DEMO_KEY_STORAGE); } catch (_) {}
       } else if (entry.expires && todayIso > entry.expires) {
         demoAccess.unlocked = false;
+        demoAccess.hardBlocked = defaultMode === 'blocked';
         demoAccess.reason = 'expired';
         demoAccess.label = entry.label || '';
         demoAccess.expires = entry.expires;
         try { localStorage.removeItem(DEMO_KEY_STORAGE); } catch (_) {}
       } else {
         demoAccess.unlocked = true;
+        demoAccess.hardBlocked = false;
         demoAccess.reason = 'ok';
         demoAccess.label = entry.label || 'Démo';
         demoAccess.expires = entry.expires || '';
@@ -1193,7 +1208,8 @@
       }
     } else {
       demoAccess.unlocked = false;
-      demoAccess.reason = key ? 'revoked' : 'preview';
+      demoAccess.hardBlocked = defaultMode === 'blocked';
+      demoAccess.reason = defaultMode === 'blocked' ? 'global-blocked' : (key ? 'revoked' : 'preview');
     }
 
     if (el.demoWatermark) el.demoWatermark.classList.add('hidden');
@@ -1202,18 +1218,37 @@
 
   function isStepUnlocked(stepId) {
     if (!demoAccess.enabled || demoAccess.unlocked) return true;
+    if (demoAccess.hardBlocked) return false;
     return demoAccess.freePreviewIds.includes(stepId);
   }
 
   function openDemoLockModal(customReason) {
     if (!el.demoLockModal) return;
     const reason = customReason || demoAccess.reason;
-    if (reason === 'expired') {
+    const isHard = demoAccess.hardBlocked || reason === 'blocked' || reason === 'global-blocked';
+    if (isHard) {
+      stopIntroMusic();
+      stopOutroMusic();
+      if (el.audio) el.audio.pause();
+    }
+    if (el.btnDemoBackPreview) {
+      el.btnDemoBackPreview.classList.toggle('hidden', isHard);
+    }
+
+    if (reason === 'blocked') {
+      el.demoLockTitle.textContent = 'Accès démonstration terminé';
+      el.demoLockMsg.textContent = 'Ce lien d’accès a été désactivé par son auteur. Pour demander un nouvel accès, contactez JLDApps.';
+    } else if (reason === 'global-blocked') {
+      el.demoLockTitle.textContent = 'Accès réservé';
+      el.demoLockMsg.textContent = 'Cette application est actuellement en accès privé. Saisissez un code d’accès valide ou contactez JLDApps.';
+    } else if (reason === 'expired') {
       el.demoLockTitle.textContent = 'Lien de démonstration expiré';
-      el.demoLockMsg.textContent = `Votre accès démo${demoAccess.label ? ' (' + demoAccess.label + ')' : ''} a expiré le ${formatIsoDateFr(demoAccess.expires)}. Les étapes 1 et 2 restent accessibles en aperçu libre.`;
+      el.demoLockMsg.textContent = isHard
+        ? `Votre accès démo${demoAccess.label ? ' (' + demoAccess.label + ')' : ''} a expiré le ${formatIsoDateFr(demoAccess.expires)}. Contactez JLDApps pour le renouveler.`
+        : `Votre accès démo${demoAccess.label ? ' (' + demoAccess.label + ')' : ''} a expiré le ${formatIsoDateFr(demoAccess.expires)}. Les étapes 1 et 2 restent accessibles en aperçu libre.`;
     } else if (reason === 'revoked') {
-      el.demoLockTitle.textContent = 'Accès démonstration désactivé';
-      el.demoLockMsg.textContent = 'Ce code de démonstration n’est plus actif. Les étapes 1 et 2 restent accessibles en aperçu libre.';
+      el.demoLockTitle.textContent = 'Accès démo limité aux étapes 1 & 2';
+      el.demoLockMsg.textContent = 'Votre accès complet a pris fin. Les étapes 1 et 2 restent accessibles en aperçu libre.';
     } else {
       el.demoLockTitle.textContent = 'Aperçu libre (Étapes 1 & 2)';
       el.demoLockMsg.textContent = 'Les étapes 1 et 2 sont en accès libre. Saisissez votre code de démonstration pour accéder à l’ensemble du parcours (étapes 3 à 13).';
@@ -1237,6 +1272,10 @@
       if (!res.ok) return;
       const cfg = await res.json();
       const ok = evaluateDemoKey(candidateKey, cfg);
+      if (!ok && demoAccess.hardBlocked) {
+        openDemoLockModal(demoAccess.reason);
+        return;
+      }
       if (!ok && !isStepUnlocked(state.currentStepId)) {
         state.currentStepId = 1;
         selectStep(1, { openSheet: true, panToStep: false });
