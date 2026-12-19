@@ -15,7 +15,7 @@
     "6D54-BNA8": {
       "label": "Ville de Sanary",
       "expires": "2027-01-22",
-      "active": true,
+      "active": false,
       "created": "2026-12-18"
     }
   }
