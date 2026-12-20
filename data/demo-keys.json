@@ -1,6 +1,6 @@
 {
-  "enabled": false,
-  "defaultMode": "public",
+  "enabled": true,
+  "defaultMode": "preview",
   "freePreviewIds": [
     1,
     2
