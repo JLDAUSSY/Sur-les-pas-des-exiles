@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "defaultMode": "preview",
+  "defaultMode": "blocked",
   "freePreviewIds": [
     1,
     2
