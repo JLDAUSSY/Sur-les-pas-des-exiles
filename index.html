@@ -20,7 +20,7 @@
 
   <!-- Leaflet 1.9.4 -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="styles.css?v=37" />
+  <link rel="stylesheet" href="styles.css?v=39" />
 </head>
 <body>
   <!-- ====================================================================
@@ -432,7 +432,52 @@
       <p id="demo-code-err" class="demo-code-err hidden"></p>
       <div class="guided-loc-actions" style="margin-top: 12px;">
         <button id="btn-demo-back-preview" class="guided-loc-btn ghost" type="button">← Continuer l'aperçu (Étapes 1 &amp; 2)</button>
+        <button id="btn-demo-open-features" class="guided-loc-btn features-link" type="button">
+          ✨ Retrouvez ici les fonctionnalités de l’appli géolocalisée multilingue « Sur les pas des exilés »
+        </button>
         <a class="guided-loc-btn secondary" style="text-decoration:none; display:block;" href="mailto:aquacheckjld@gmail.com?subject=Demande%20d%27acc%C3%A8s%20d%C3%A9mo%20%E2%80%94%20Sur%20les%20pas%20des%20exil%C3%A9s">✉ Demander un accès (JLDApps)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale vitrine : Fonctionnalités & captures smartphone de l'application -->
+  <div id="demo-features-modal" class="guided-loc-overlay hidden" role="dialog" aria-modal="true" aria-label="Fonctionnalités de l'application Sur les pas des exilés">
+    <div class="guided-loc-card features-card">
+      <div class="features-header">
+        <div>
+          <span class="features-eyebrow">AUDIOGUIDE GPS MULTILINGUE • SANARY-SUR-MER</span>
+          <h3 class="guided-loc-title" style="margin:4px 0 0; text-align:left;">Sur les pas des exilés (1933–1940)</h3>
+        </div>
+        <button id="btn-close-features" class="features-close-btn" type="button" aria-label="Fermer">✕</button>
+      </div>
+
+      <p class="features-lead">
+        Une promenade culturelle géolocalisée sur les traces des 68 écrivains, peintres et penseurs réfugiés à Sanary-sur-Mer entre 1933 et 1940.
+      </p>
+
+      <ul class="features-list">
+        <li><strong>🎧 8 langues complètes (interface &amp; récits audio)</strong> — Français, anglais, allemand, néerlandais, espagnol, italien, polonais et coréen, couvrant notamment les villes jumelées de Sanary (<em>Bad Säckingen, Purkersdorf, Luino, Kościerzyna, Hongcheon</em>).</li>
+        <li><strong>🗺️ Cartographie IGN &amp; guidage piéton GPS</strong> — <em>Parcours libre</em> (dans n’importe quel ordre) ou <em>Parcours dirigé</em> avec itinéraire piéton en pointillés et déclenchement automatique à l’approche des étapes.</li>
+        <li><strong>🚶 2 boucles au choix</strong> — Boucle courte (~3 km, port et vieux village) ou boucle complète (~8 km, Colline, Portissol, Beaucours, La Gorguette et retour par le littoral).</li>
+        <li><strong>🎼 Récits historiques &amp; musique</strong> — Synthèses originales sur fond de <em>Peer Gynt</em> (Edvard Grieg, domaine public) illustrées de photos d’archives créditées.</li>
+        <li><strong>📱 Sans installation, sans pub, 100 % privé</strong> — Utilisable immédiatement sur iPhone, Android, PC ou Mac via un simple lien ou QR code ; aucune donnée personnelle collectée.</li>
+      </ul>
+
+      <div class="features-shots-title">Aperçu sur smartphone</div>
+      <div class="features-shots-grid">
+        <figure class="features-shot">
+          <img src="images/preview-accueil.jpg?v=39" alt="Écran d'accueil multilingue et choix du parcours" loading="lazy" />
+          <figcaption>Accueil 8 langues &amp; choix du parcours</figcaption>
+        </figure>
+        <figure class="features-shot">
+          <img src="images/preview-carte.jpg?v=39" alt="Carte IGN, guidage GPS et lecteur audio" loading="lazy" />
+          <figcaption>Carte IGN, guidage GPS &amp; audioguide</figcaption>
+        </figure>
+      </div>
+
+      <div class="guided-loc-actions" style="margin-top: 14px;">
+        <a class="guided-loc-btn secondary" style="text-decoration:none; display:block;" href="mailto:aquacheckjld@gmail.com?subject=Demande%20d%27acc%C3%A8s%20%E2%80%94%20Sur%20les%20pas%20des%20exil%C3%A9s">✉ Demander un accès / Contacter JLDApps</a>
+        <button id="btn-features-back" class="guided-loc-btn ghost" type="button">← Retour</button>
       </div>
     </div>
   </div>
@@ -442,6 +487,6 @@
   <script src="data/etapes.js?v=28"></script>
   <script src="data/i18n.js?v=33"></script>
   <script src="data/i18n_steps.js?v=26"></script>
-  <script src="app.js?v=38"></script>
+  <script src="app.js?v=39"></script>
 </body>
 </html>
