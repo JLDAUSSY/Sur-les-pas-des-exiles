@@ -13,7 +13,7 @@
   const STORAGE_KEY = 'sanary_exiles_state_v2';
   const ARRIVAL_RADIUS_M = 32;
   const WALK_SPEED_MPS = 1.15;
-  const AUDIO_VER = 'v39';
+  const AUDIO_VER = 'v40';
   const DEMO_KEY_STORAGE = 'sanary_exiles_demo_key_v1';
   const SANARY_RADIUS_M = 8000; // 8 km autour du départ (Office de Tourisme de Sanary)
   const GPS_MIN_DIST_M = 6; // Économie batterie RandoTracker : ignore micro-dérives < 6 m
@@ -1150,7 +1150,7 @@
     const isApkWebView = /\bwv\b/i.test(navigator.userAgent || '');
     const defaultMode = cfg ? (cfg.defaultMode || (cfg.enabled === false ? 'public' : 'preview')) : 'public';
 
-    if (!cfg || defaultMode === 'public' || isApkWebView) {
+    if (!cfg || isApkWebView) {
       demoAccess.enabled = false;
       demoAccess.unlocked = true;
       demoAccess.reason = 'ok';
@@ -1158,12 +1158,10 @@
       return true;
     }
 
-    demoAccess.enabled = true;
-    demoAccess.freePreviewIds = Array.isArray(cfg.freePreviewIds) && cfg.freePreviewIds.length ? cfg.freePreviewIds : [1, 2];
-
     const key = (rawKey || '').trim().toUpperCase();
     const master = (cfg.masterKey || '').trim().toUpperCase();
     if (key && master && key === master) {
+      demoAccess.enabled = false;
       demoAccess.unlocked = true;
       demoAccess.hardBlocked = false;
       demoAccess.reason = 'ok';
@@ -1174,54 +1172,81 @@
 
     const entries = cfg.keys || {};
     const entry = key ? entries[key] : null;
+    demoAccess.freePreviewIds = Array.isArray(cfg.freePreviewIds) && cfg.freePreviewIds.length ? cfg.freePreviewIds : [1, 2];
+
+    // Vérifie TOUJOURS un lien ?demo=... explicite (même si le mode global sans clé est "public")
     if (entry) {
       const entryStatus = entry.status || (entry.active === false ? 'preview' : 'active');
       const todayIso = new Date().toISOString().slice(0, 10);
       if (entryStatus === 'blocked') {
+        demoAccess.enabled = true;
         demoAccess.unlocked = false;
         demoAccess.hardBlocked = true;
         demoAccess.reason = 'blocked';
         demoAccess.label = entry.label || '';
         try { localStorage.removeItem(DEMO_KEY_STORAGE); } catch (_) {}
-      } else if (entryStatus === 'preview') {
+        if (el.demoWatermark) el.demoWatermark.classList.add('hidden');
+        return false;
+      }
+      if (entryStatus === 'preview') {
+        demoAccess.enabled = true;
         demoAccess.unlocked = false;
         demoAccess.hardBlocked = false;
         demoAccess.reason = 'revoked';
         demoAccess.label = entry.label || '';
         try { localStorage.removeItem(DEMO_KEY_STORAGE); } catch (_) {}
-      } else if (entry.expires && todayIso > entry.expires) {
+        if (el.demoWatermark) el.demoWatermark.classList.add('hidden');
+        return false;
+      }
+      if (entry.expires && todayIso > entry.expires) {
+        demoAccess.enabled = true;
         demoAccess.unlocked = false;
         demoAccess.hardBlocked = defaultMode === 'blocked';
         demoAccess.reason = 'expired';
         demoAccess.label = entry.label || '';
         demoAccess.expires = entry.expires;
         try { localStorage.removeItem(DEMO_KEY_STORAGE); } catch (_) {}
-      } else {
-        demoAccess.unlocked = true;
-        demoAccess.hardBlocked = false;
-        demoAccess.reason = 'ok';
-        demoAccess.label = entry.label || 'Démo';
-        demoAccess.expires = entry.expires || '';
-        try { localStorage.setItem(DEMO_KEY_STORAGE, key); } catch (_) {}
-        if (el.demoWatermark) {
-          const expTxt = demoAccess.expires ? ` • Valable jusqu’au ${formatIsoDateFr(demoAccess.expires)}` : '';
-          el.demoWatermark.textContent = `Démo privée • ${demoAccess.label}${expTxt}`;
-          el.demoWatermark.classList.remove('hidden');
-        }
-        return true;
+        if (el.demoWatermark) el.demoWatermark.classList.add('hidden');
+        return false;
       }
-    } else if (key) {
-      // Un code ?demo=... inconnu ou supprimé est bloqué définitivement (aucun accès aux étapes 1-2)
+      demoAccess.enabled = defaultMode !== 'public';
+      demoAccess.unlocked = true;
+      demoAccess.hardBlocked = false;
+      demoAccess.reason = 'ok';
+      demoAccess.label = entry.label || 'Démo';
+      demoAccess.expires = entry.expires || '';
+      try { localStorage.setItem(DEMO_KEY_STORAGE, key); } catch (_) {}
+      if (el.demoWatermark) {
+        const expTxt = demoAccess.expires ? ` • Valable jusqu’au ${formatIsoDateFr(demoAccess.expires)}` : '';
+        el.demoWatermark.textContent = `Démo privée • ${demoAccess.label}${expTxt}`;
+        el.demoWatermark.classList.remove('hidden');
+      }
+      return true;
+    }
+
+    if (key) {
+      // Un code ?demo=... inconnu ou supprimé reste bloqué définitivement
+      demoAccess.enabled = true;
       demoAccess.unlocked = false;
       demoAccess.hardBlocked = true;
       demoAccess.reason = 'blocked';
       try { localStorage.removeItem(DEMO_KEY_STORAGE); } catch (_) {}
-    } else {
-      demoAccess.unlocked = false;
-      demoAccess.hardBlocked = defaultMode === 'blocked';
-      demoAccess.reason = defaultMode === 'blocked' ? 'global-blocked' : 'preview';
+      if (el.demoWatermark) el.demoWatermark.classList.add('hidden');
+      return false;
     }
 
+    if (defaultMode === 'public') {
+      demoAccess.enabled = false;
+      demoAccess.unlocked = true;
+      demoAccess.reason = 'ok';
+      if (el.demoWatermark) el.demoWatermark.classList.add('hidden');
+      return true;
+    }
+
+    demoAccess.enabled = true;
+    demoAccess.unlocked = false;
+    demoAccess.hardBlocked = defaultMode === 'blocked';
+    demoAccess.reason = defaultMode === 'blocked' ? 'global-blocked' : 'preview';
     if (el.demoWatermark) el.demoWatermark.classList.add('hidden');
     return false;
   }
