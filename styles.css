@@ -2616,3 +2616,121 @@ html, body {
 .demo-code-err.hidden {
   display: none;
 }
+
+
+/* ==========================================================================
+   FICHE VITRINE FONCTIONNALITÉS & CAPTURES SMARTPHONE (#demo-features-modal)
+   ========================================================================== */
+.guided-loc-btn.features-link {
+  background: rgba(26, 75, 110, 0.1);
+  color: var(--med-blue-dark, #11354f);
+  border: 1.5px solid rgba(26, 75, 110, 0.25);
+  font-size: 0.84rem;
+  line-height: 1.38;
+  padding: 11px 12px;
+  font-weight: 700;
+}
+
+.features-card {
+  width: min(94vw, 460px);
+  max-height: 90vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  text-align: left;
+  padding: 20px 18px 18px;
+}
+
+.features-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.features-eyebrow {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--ochre, #b85d3b);
+}
+
+.features-close-btn {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(26, 75, 110, 0.18);
+  background: rgba(26, 75, 110, 0.08);
+  color: var(--med-blue-dark, #11354f);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.features-lead {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--ink-secondary, #526170);
+  margin: 0 0 12px;
+}
+
+.features-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.features-list li {
+  font-size: 0.83rem;
+  line-height: 1.42;
+  color: var(--ink-primary, #1c2733);
+  background: #ffffff;
+  border: 1px solid rgba(26, 75, 110, 0.1);
+  border-radius: 12px;
+  padding: 9px 11px;
+}
+
+.features-shots-title {
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--med-blue, #1a4b6e);
+  margin: 4px 0 8px;
+}
+
+.features-shots-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.features-shot {
+  margin: 0;
+  background: #0d2236;
+  border-radius: 16px;
+  padding: 6px 6px 8px;
+  border: 2px solid rgba(26, 75, 110, 0.25);
+  box-shadow: 0 6px 16px rgba(11, 28, 46, 0.16);
+  text-align: center;
+}
+
+.features-shot img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 11px;
+}
+
+.features-shot figcaption {
+  margin-top: 6px;
+  font-size: 0.7rem;
+  line-height: 1.25;
+  color: #e2edf5;
+  font-weight: 600;
+}
