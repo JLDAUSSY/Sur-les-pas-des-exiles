@@ -13,7 +13,7 @@
   const STORAGE_KEY = 'sanary_exiles_state_v2';
   const ARRIVAL_RADIUS_M = 32;
   const WALK_SPEED_MPS = 1.15;
-  const AUDIO_VER = 'v38';
+  const AUDIO_VER = 'v39';
   const DEMO_KEY_STORAGE = 'sanary_exiles_demo_key_v1';
   const SANARY_RADIUS_M = 8000; // 8 km autour du départ (Office de Tourisme de Sanary)
   const GPS_MIN_DIST_M = 6; // Économie batterie RandoTracker : ignore micro-dérives < 6 m
@@ -130,6 +130,10 @@
     btnDemoUnlock: document.getElementById('btn-demo-unlock'),
     demoCodeErr: document.getElementById('demo-code-err'),
     btnDemoBackPreview: document.getElementById('btn-demo-back-preview'),
+    btnDemoOpenFeatures: document.getElementById('btn-demo-open-features'),
+    demoFeaturesModal: document.getElementById('demo-features-modal'),
+    btnCloseFeatures: document.getElementById('btn-close-features'),
+    btnFeaturesBack: document.getElementById('btn-features-back'),
     welcomeChooseLoop: document.getElementById('welcome-choose-loop'),
     welcomeLoopShort: document.getElementById('welcome-loop-short'),
     welcomeLoopFull: document.getElementById('welcome-loop-full'),
@@ -1808,6 +1812,21 @@
     if (el.btnDemoBackPreview) {
       el.btnDemoBackPreview.addEventListener('click', () => {
         if (el.demoLockModal) el.demoLockModal.classList.add('hidden');
+      });
+    }
+    if (el.btnDemoOpenFeatures && el.demoFeaturesModal) {
+      el.btnDemoOpenFeatures.addEventListener('click', () => {
+        el.demoFeaturesModal.classList.remove('hidden');
+      });
+    }
+    const closeFeaturesModal = () => {
+      if (el.demoFeaturesModal) el.demoFeaturesModal.classList.add('hidden');
+    };
+    if (el.btnCloseFeatures) el.btnCloseFeatures.addEventListener('click', closeFeaturesModal);
+    if (el.btnFeaturesBack) el.btnFeaturesBack.addEventListener('click', closeFeaturesModal);
+    if (el.demoFeaturesModal) {
+      el.demoFeaturesModal.addEventListener('click', (e) => {
+        if (e.target === el.demoFeaturesModal) closeFeaturesModal();
       });
     }
     if (el.btnDemoUnlock) {
